@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedBridge — Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1a;--surface:#111827;--card:#1a2235;--border:#2a3a55;--accent:#2dd4bf;--accent2:#f59e0b;--text:#e6edf3;--muted:#8b949e;--danger:#f85149;--success:#3fb950;--blue:#60a5fa;--purple:#a78bfa;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;}
+.logo{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--accent);}
+.logo span{color:var(--text);}
+nav{display:flex;gap:0.15rem;flex-wrap:wrap;}
+.nav-btn{background:none;border:none;color:var(--muted);padding:0.4rem 0.9rem;cursor:pointer;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:500;transition:all 0.2s;}
+.nav-btn:hover{background:var(--card);color:var(--text);}
+.nav-btn.active{background:var(--accent);color:#0a0f1a;font-weight:700;}
+.clock{color:var(--muted);font-size:0.82rem;}
+.container{max-width:1300px;margin:0 auto;padding:1.5rem;}
+.page{display:none;}.page.active{display:block;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--blue));border-radius:14px 14px 0 0;}
+.card.green::before{background:linear-gradient(90deg,var(--success),var(--accent));}
+.card.amber::before{background:linear-gradient(90deg,var(--accent2),var(--danger));}
+.card.purple::before{background:linear-gradient(90deg,var(--purple),var(--blue));}
+h2{font-family:'DM Serif Display',serif;font-size:1.7rem;margin-bottom:0.3rem;}
+h3{font-size:0.95rem;font-weight:600;margin-bottom:1rem;color:var(--accent);}
+.subtitle{color:var(--muted);font-size:0.82rem;margin-bottom:1.2rem;}
+label{display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.3rem;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;}
+input,select,textarea{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.6rem 0.9rem;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:0.88rem;margin-bottom:1rem;transition:border-color 0.2s;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);}
+textarea{resize:vertical;min-height:80px;}
+.btn{background:var(--accent);color:#0a0f1a;border:none;padding:0.6rem 1.4rem;border-radius:9px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.88rem;transition:all 0.2s;}
+.btn:hover{opacity:0.85;transform:translateY(-1px);}
+.btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.btn-sm{padding:0.35rem 0.8rem;font-size:0.78rem;border-radius:7px;}
+.btn-outline{background:none;border:1px solid var(--accent);color:var(--accent);}
+.btn-outline:hover{background:var(--accent);color:#0a0f1a;}
+.btn-green{background:var(--success);color:#0a0f1a;}
+.btn-blue{background:var(--blue);color:#0a0f1a;}
+.badge{display:inline-block;padding:0.18rem 0.6rem;border-radius:20px;font-size:0.7rem;font-weight:600;}
+.badge-pending{background:#f59e0b22;color:var(--accent2);border:1px solid var(--accent2);}
+.badge-success{background:#3fb95022;color:var(--success);border:1px solid var(--success);}
+.badge-blue{background:#60a5fa22;color:var(--blue);border:1px solid var(--blue);}
+.badge-lang{background:#2dd4bf22;color:var(--accent);border:1px solid var(--accent);}
+table{width:100%;border-collapse:collapse;font-size:0.83rem;}
+th{text-align:left;padding:0.6rem 0.9rem;color:var(--muted);font-weight:500;font-size:0.72rem;text-transform:uppercase;border-bottom:1px solid var(--border);}
+td{padding:0.6rem 0.9rem;border-bottom:1px solid #2a3a5522;}
+tr:hover td{background:var(--surface);}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.3rem;display:flex;align-items:center;gap:1rem;}
+.stat-icon{font-size:1.8rem;}.stat-val{font-size:1.7rem;font-weight:700;line-height:1;}.stat-label{font-size:0.75rem;color:var(--muted);}
+.queue-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem;margin-bottom:0.8rem;transition:all 0.3s;animation:slideIn 0.4s ease;}
+.queue-card:hover{border-color:var(--accent);}
+.queue-card.called{border-color:var(--success);background:#3fb95008;}
+.queue-card.consulting{border-color:var(--accent2);background:#f59e0b08;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-15px)}to{opacity:1;transform:translateX(0)}}
+.pid-badge{display:inline-block;background:var(--accent);color:#0a0f1a;padding:0.2rem 0.7rem;border-radius:20px;font-size:0.72rem;font-weight:700;}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:0.35rem;}
+.status-dot.waiting{background:var(--accent2);animation:pulse 2s infinite;}
+.status-dot.called{background:var(--success);}
+.status-dot.consulting{background:var(--blue);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.consult-chat-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;min-height:200px;max-height:280px;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:0.8rem;}
+.cbubble-wrap{display:flex;flex-direction:column;}
+.cbubble-wrap.doctor{align-items:flex-start;}
+.cbubble-wrap.patient{align-items:flex-end;}
+.cbubble{max-width:85%;padding:0.6rem 0.9rem;border-radius:12px;font-size:0.85rem;line-height:1.5;animation:popIn 0.3s ease;}
+.cbubble.doctor{background:#2dd4bf22;border:1px solid var(--accent);border-bottom-left-radius:4px;}
+.cbubble.patient{background:#60a5fa22;border:1px solid var(--blue);border-bottom-right-radius:4px;}
+@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.result-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem;margin-top:0.9rem;font-size:0.83rem;line-height:1.7;}
+.result-box h4{color:var(--accent);margin-bottom:0.5rem;font-size:0.87rem;}
+.info-row{display:flex;justify-content:space-between;padding:0.35rem 0;border-bottom:1px solid #2a3a5533;}
+.info-row:last-child{border:none;}
+.info-label{color:var(--muted);font-size:0.78rem;}
+.alert{padding:0.7rem 0.9rem;border-radius:8px;margin-bottom:0.9rem;font-size:0.83rem;display:none;}
+.alert-success{background:#3fb95018;border:1px solid var(--success);color:var(--success);}
+.alert-error{background:#f8514918;border:1px solid var(--danger);color:var(--danger);}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid transparent;border-top-color:currentColor;border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ticker{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.9rem;font-size:0.8rem;color:var(--accent2);margin-bottom:1.2rem;}
+.empty-state{text-align:center;padding:2rem 1rem;color:var(--muted);font-size:0.85rem;}
+.mic-btn{background:var(--danger);color:white;border:none;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+.mic-btn.listening{background:var(--success);animation:micPulse 1s infinite;}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 #3fb95044}50%{box-shadow:0 0 0 8px #3fb95000}}
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:0.9rem 1.3rem;font-size:0.83rem;display:none;z-index:999;box-shadow:0 8px 30px #0008;}
+.notif{position:fixed;top:70px;right:1.5rem;z-index:998;background:var(--card);border:1px solid var(--success);border-radius:12px;padding:0.9rem 1.3rem;max-width:300px;box-shadow:0 8px 30px #0008;display:none;}
+.notif.show{display:block;animation:slideInRight 0.4s ease;}
+@keyframes slideInRight{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.form-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin-bottom:1rem;}
+.form-title{font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);margin-bottom:1rem;}
+.tag{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.3rem 0.8rem;border-radius:20px;cursor:pointer;font-size:0.8rem;font-family:'DM Sans',sans-serif;transition:all 0.2s;display:inline-block;margin:0.2rem;}
+.tag:hover,.tag.on{background:#2dd4bf22;border-color:var(--accent);color:var(--accent);}
+.lang-tag{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.35rem 0.9rem;border-radius:20px;cursor:pointer;font-size:0.82rem;font-family:'DM Sans',sans-serif;transition:all 0.2s;display:inline-block;margin:0.2rem;}
+.lang-tag:hover,.lang-tag.on{background:#2dd4bf22;border-color:var(--accent);color:var(--accent);font-weight:600;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Med<span>Bridge</span></div>
+  <nav>
+    <button class="nav-btn active" onclick="showPage('reception',this)">🏥 Reception</button>
+    <button class="nav-btn" onclick="showPage('doctor',this)">👨‍⚕️ Doctor Board</button>
+    <button class="nav-btn" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+    <button class="nav-btn" onclick="showPage('consult',this)">🩺 Consult</button>
+    <button class="nav-btn" onclick="showPage('records',this)">📋 Records</button>
+    <button class="nav-btn" onclick="showPage('pharmacy',this)">💊 Pharmacy</button>
+    <button class="nav-btn" onclick="showPage('lab',this)">🔬 Laboratory</button>
+  </nav>
+  <div class="clock" id="clock">--:--:--</div>
+</header>
+
+<!-- ===== RECEPTION ===== -->
+<div id="page-reception" class="page active container">
+  <h2>🏥 Hospital Reception</h2>
+  <p class="subtitle">Receptionist manually enters patient details after speaking with the patient</p>
+  <div class="grid-2">
+    <div>
+      <div class="card green">
+        <h3>📝 Patient Registration Form</h3>
+        <div id="reg-alert" class="alert"></div>
+
+        <div class="form-section">
+          <div class="form-title">👤 Personal Details</div>
+          <label>Patient Full Name *</label>
+          <input id="r-name" placeholder="Enter patient's full name">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div><label>Age *</label><input id="r-age" type="number" placeholder="Age" style="margin-bottom:0"></div>
+            <div><label>Gender</label><select id="r-gender" style="margin-bottom:0"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+          </div>
+          <div style="margin-top:1rem"><label>Phone Number</label><input id="r-phone" placeholder="Phone number" style="margin-bottom:0"></div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-title">🤒 Symptoms Reported by Patient</div>
+          <p style="font-size:0.78rem;color:var(--muted);margin-bottom:0.7rem">Click common symptoms or type below</p>
+          <div id="symptom-area">
+            <span class="tag" onclick="toggleTag(this,'Fever')">🌡️ Fever</span>
+            <span class="tag" onclick="toggleTag(this,'Headache')">🤕 Headache</span>
+            <span class="tag" onclick="toggleTag(this,'Cold & Cough')">🤧 Cold & Cough</span>
+            <span class="tag" onclick="toggleTag(this,'Stomach Pain')">🫃 Stomach Pain</span>
+            <span class="tag" onclick="toggleTag(this,'Chest Pain')">💔 Chest Pain</span>
+            <span class="tag" onclick="toggleTag(this,'Body Pain')">🦴 Body Pain</span>
+            <span class="tag" onclick="toggleTag(this,'Vomiting')">🤮 Vomiting</span>
+            <span class="tag" onclick="toggleTag(this,'Dizziness')">😵 Dizziness</span>
+            <span class="tag" onclick="toggleTag(this,'Breathing Difficulty')">😮‍💨 Breathing</span>
+            <span class="tag" onclick="toggleTag(this,'Skin Rash')">🔴 Skin Rash</span>
+            <span class="tag" onclick="toggleTag(this,'Fatigue')">😴 Fatigue</span>
+            <span class="tag" onclick="toggleTag(this,'Eye Pain')">👁️ Eye Pain</span>
+          </div>
+          <div id="symptom-display" style="display:none;margin-top:0.7rem;padding:0.5rem 0.8rem;background:var(--card);border:1px solid var(--accent);border-radius:8px;font-size:0.82rem;color:var(--accent)">
+            <strong>Selected:</strong> <span id="symptom-list-text"></span>
+          </div>
+          <label style="margin-top:0.9rem">Other Symptoms (custom)</label>
+          <input id="r-extra" placeholder="Type any additional symptoms..." style="margin-bottom:0">
+        </div>
+
+        <div class="form-section">
+          <div class="form-title">🌐 Preferred Consultation Language</div>
+          <p style="font-size:0.78rem;color:var(--muted);margin-bottom:0.7rem">Ask the patient which language they prefer for doctor consultation</p>
+          <div id="lang-area">
+            <span class="lang-tag" onclick="pickLang(this,'English')">🇬🇧 English</span>
+            <span class="lang-tag" onclick="pickLang(this,'Hindi')">🇮🇳 Hindi</span>
+            <span class="lang-tag" onclick="pickLang(this,'Tamil')">Tamil</span>
+            <span class="lang-tag" onclick="pickLang(this,'Telugu')">Telugu</span>
+            <span class="lang-tag" onclick="pickLang(this,'Kannada')">Kannada</span>
+            <span class="lang-tag" onclick="pickLang(this,'Malayalam')">Malayalam</span>
+            <span class="lang-tag" onclick="pickLang(this,'Bengali')">Bengali</span>
+            <span class="lang-tag" onclick="pickLang(this,'Marathi')">Marathi</span>
+          </div>
+          <div id="lang-display" style="display:none;margin-top:0.7rem;font-size:0.82rem;color:var(--success)">✅ Language: <strong id="lang-val"></strong></div>
+        </div>
+
+        <button class="btn" style="width:100%;padding:0.85rem;font-size:0.95rem" onclick="registerPatient()" id="reg-btn">
+          ✅ Register Patient & Generate ID
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <!-- Generated ID -->
+      <div class="card amber" id="id-card" style="display:none;margin-bottom:1.2rem">
+        <h3>🪪 Patient Registered!</h3>
+        <div style="text-align:center;padding:1rem 0">
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem">Unique Patient ID</div>
+          <div id="show-pid" style="font-family:'DM Serif Display',serif;font-size:3rem;color:var(--accent);letter-spacing:0.1em;line-height:1"></div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:0.4rem">✅ Saved to Database · Added to Doctor's Board</div>
+        </div>
+        <div style="background:var(--surface);border-radius:10px;padding:0.9rem;margin:0.8rem 0">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;font-size:0.83rem">
+            <div><span style="color:var(--muted);font-size:0.7rem;display:block">Name</span><strong id="s-name"></strong></div>
+            <div><span style="color:var(--muted);font-size:0.7rem;display:block">Age / Gender</span><strong id="s-age"></strong></div>
+            <div><span style="color:var(--muted);font-size:0.7rem;display:block">Language</span><strong id="s-lang"></strong></div>
+            <div><span style="color:var(--muted);font-size:0.7rem;display:block">Time</span><strong id="s-time"></strong></div>
+          </div>
+          <div style="margin-top:0.6rem;font-size:0.83rem"><span style="color:var(--muted);font-size:0.7rem;display:block;margin-bottom:0.2rem">Symptoms</span><strong id="s-symptoms"></strong></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem">
+          <button class="btn btn-green" style="width:100%" onclick="showPage('doctor',document.querySelectorAll('.nav-btn')[1])">👨‍⚕️ View Doctor Board</button>
+          <button class="btn btn-blue" style="width:100%" onclick="goToConsult()">🩺 Go to Consultation</button>
+          <button class="btn btn-outline" style="width:100%" onclick="resetForm()">➕ Register Next Patient</button>
+        </div>
+      </div>
+
+      <!-- Today's Queue -->
+      <div class="card purple">
+        <h3>📋 Today's Queue (<span id="queue-count">0</span>)</h3>
+        <div id="todays-queue"><div class="empty-state">No patients registered yet</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DOCTOR BOARD ===== -->
+<div id="page-doctor" class="page container">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.2rem">
+    <div><h2>👨‍⚕️ Doctor's Consultation Board</h2><p class="subtitle">Auto-updates when reception registers a patient</p></div>
+    <button class="btn btn-outline btn-sm" onclick="refreshBoard()">🔄 Refresh</button>
+  </div>
+  <div class="grid-4" style="margin-bottom:1.2rem">
+    <div class="stat-card"><div class="stat-icon">⏳</div><div><div class="stat-val" id="s-waiting" style="color:var(--accent2)">0</div><div class="stat-label">Waiting</div></div></div>
+    <div class="stat-card"><div class="stat-icon">📢</div><div><div class="stat-val" id="s-called" style="color:var(--success)">0</div><div class="stat-label">Called</div></div></div>
+    <div class="stat-card"><div class="stat-icon">🩺</div><div><div class="stat-val" id="s-cons" style="color:var(--blue)">0</div><div class="stat-label">Consulting</div></div></div>
+    <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-val" id="s-total" style="color:var(--purple)">0</div><div class="stat-label">Total Today</div></div></div>
+  </div>
+  <div class="ticker" id="ticker">📢 No patients registered yet...</div>
+  <div class="grid-2">
+    <div><div class="card"><h3>⏳ Waiting Queue</h3><div id="waiting-list"><div class="empty-state">🪑 No patients waiting</div></div></div></div>
+    <div><div class="card green"><h3>📢 Called / In Consultation</h3><div id="called-list"><div class="empty-state">🔔 No patients called yet</div></div></div></div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div id="page-dashboard" class="page container">
+  <h2>📊 Clinical Dashboard</h2>
+  <div class="grid-3" style="margin-bottom:1.5rem">
+    <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-val" id="db-p">–</div><div class="stat-label">Total Patients</div></div></div>
+    <div class="stat-card"><div class="stat-icon">💊</div><div><div class="stat-val" id="db-rx">–</div><div class="stat-label">Pending Prescriptions</div></div></div>
+    <div class="stat-card"><div class="stat-icon">🔬</div><div><div class="stat-val" id="db-lab">–</div><div class="stat-label">Pending Lab Orders</div></div></div>
+  </div>
+  <div class="card"><h3>Recent Patients</h3>
+    <table><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Language</th><th>Actions</th></tr></thead>
+    <tbody id="db-list"></tbody></table>
+  </div>
+</div>
+
+<!-- ===== CONSULT ===== -->
+<div id="page-consult" class="page container">
+  <h2>🩺 Doctor Consultation</h2>
+  <div class="grid-2">
+    <div>
+      <div class="card" style="margin-bottom:1rem">
+        <h3>Patient Details</h3>
+        <div id="consult-badge"></div>
+        <label>Patient ID</label><input id="c-pid" placeholder="e.g. P001">
+        <label>Doctor Name</label><input id="c-doctor" placeholder="Doctor's name">
+        <label>Patient Language</label>
+        <select id="c-lang"><option>English</option><option>Hindi</option><option>Tamil</option><option>Telugu</option><option>Kannada</option><option>Malayalam</option><option>Bengali</option><option>Marathi</option></select>
+      </div>
+      <div class="card" style="margin-bottom:1rem">
+        <h3>💬 Live Conversation</h3>
+        <div class="consult-chat-box" id="consult-chat">
+          <div id="chat-ph" style="color:var(--muted);font-size:0.83rem;text-align:center;padding:2rem">🎤 Select Doctor or Patient then start speaking...</div>
+        </div>
+        <div id="interim-box" style="background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:0.5rem 0.8rem;font-size:0.83rem;color:var(--accent);margin-top:0.7rem;display:none">
+          🎙️ <span id="interim-txt">Listening...</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.8rem">
+          <button class="btn btn-sm" onclick="setSpeaker('Doctor')" id="spk-doc" style="flex:1">🩺 Doctor</button>
+          <button class="btn btn-sm btn-outline" onclick="setSpeaker('Patient')" id="spk-pat" style="flex:1">🧑 Patient</button>
+        </div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.6rem">
+          <button class="btn" id="mic-btn" onclick="toggleMic()" style="background:var(--danger);flex:1">🎤 Start Speaking</button>
+          <button class="btn btn-outline btn-sm" onclick="clearChat()">🗑️</button>
+        </div>
+        <div id="mic-status" style="font-size:0.75rem;color:var(--muted);text-align:center;margin-top:0.4rem">Select Doctor or Patient, then click Start Speaking</div>
+        <textarea id="c-transcript" style="display:none"></textarea>
+      </div>
+      <button class="btn" id="analyze-btn" onclick="processConsult()" style="width:100%;padding:0.75rem">🧠 Analyze & Generate Records</button>
+    </div>
+    <div id="result-panel">
+      <div class="card" style="opacity:0.4"><h3>Structured Output</h3><p style="color:var(--muted);font-size:0.83rem">AI clinical analysis appears here after processing...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RECORDS ===== -->
+<div id="page-records" class="page container">
+  <h2>📋 Patient Records</h2>
+  <div style="display:flex;gap:1rem;margin-bottom:1.2rem">
+    <input id="r-search" placeholder="Enter Patient ID" style="max-width:280px;margin:0">
+    <button class="btn" onclick="fetchRecord()">Search</button>
+  </div>
+  <div id="record-out"></div>
+</div>
+
+<!-- ===== PHARMACY ===== -->
+<div id="page-pharmacy" class="page container">
+  <h2>💊 Pharmacy</h2>
+  <button class="btn btn-outline btn-sm" style="margin-bottom:1.2rem" onclick="loadPharmacy()">🔄 Refresh</button>
+  <div class="card"><h3>Pending Prescriptions</h3>
+    <table><thead><tr><th>ID</th><th>Patient</th><th>Medication</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Action</th></tr></thead>
+    <tbody id="pharma-body"></tbody></table>
+  </div>
+</div>
+
+<!-- ===== LAB ===== -->
+<div id="page-lab" class="page container">
+  <h2>🔬 Laboratory</h2>
+  <button class="btn btn-outline btn-sm" style="margin-bottom:1.2rem" onclick="loadLab()">🔄 Refresh</button>
+  <div class="card"><h3>Pending Test Orders</h3>
+    <table><thead><tr><th>ID</th><th>Patient</th><th>Test</th><th>Type</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody id="lab-body"></tbody></table>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div class="notif" id="notif">
+  <div style="font-weight:600;color:var(--success)" id="notif-title"></div>
+  <div style="font-size:0.8rem;color:var(--muted);margin-top:0.3rem" id="notif-body"></div>
+</div>
+
+<script>
+const API = "http://localhost:5000";
+let queue = [];
+let selSymptoms = [];
+let selLang = '';
+let lastReg = null;
+let chatMsgs = [];
+let speaker = 'Doctor';
+let recog = null;
+let listening = false;
+
+// ---- UTILS ----
+function showPage(n,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(n==='dashboard') loadDashboard();
+  if(n==='pharmacy') loadPharmacy();
+  if(n==='lab') loadLab();
+  if(n==='doctor') refreshBoard();
+}
+function toast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  t.style.borderColor=type==='success'?'var(--success)':type==='error'?'var(--danger)':'var(--accent)';
+  setTimeout(()=>t.style.display='none',3000);
+}
+function notif(title,body){
+  document.getElementById('notif-title').textContent=title;
+  document.getElementById('notif-body').textContent=body;
+  const n=document.getElementById('notif');
+  n.classList.add('show');setTimeout(()=>n.classList.remove('show'),5000);
+}
+async function api(path,method='GET',body=null){
+  try{
+    const o={method,headers:{'Content-Type':'application/json'}};
+    if(body) o.body=JSON.stringify(body);
+    return (await fetch(API+path,o)).json();
+  }catch(e){return {error:'Backend not connected'};}
+}
+setInterval(()=>document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-IN'),1000);
+
+// ---- RECEPTION ----
+function toggleTag(el,name){
+  el.classList.toggle('on');
+  if(el.classList.contains('on')){if(!selSymptoms.includes(name)) selSymptoms.push(name);}
+  else selSymptoms=selSymptoms.filter(s=>s!==name);
+  const d=document.getElementById('symptom-display');
+  if(selSymptoms.length){d.style.display='block';document.getElementById('symptom-list-text').textContent=selSymptoms.join(', ');}
+  else d.style.display='none';
+}
+function pickLang(el,lang){
+  document.querySelectorAll('.lang-tag').forEach(l=>l.classList.remove('on'));
+  el.classList.add('on'); selLang=lang;
+  document.getElementById('lang-display').style.display='block';
+  document.getElementById('lang-val').textContent=lang;
+}
+function getAllSymptoms(){
+  const extra=document.getElementById('r-extra').value.trim();
+  const all=[...selSymptoms];
+  if(extra) all.push(extra);
+  return all.join(', ');
+}
+function showFormAlert(msg,type){
+  const el=document.getElementById('reg-alert');
+  el.className='alert alert-'+type;el.style.display='block';el.innerHTML=msg;
+  setTimeout(()=>el.style.display='none',5000);
+}
+async function registerPatient(){
+  const name=document.getElementById('r-name').value.trim();
+  const age=document.getElementById('r-age').value;
+  const gender=document.getElementById('r-gender').value||'Other';
+  const phone=document.getElementById('r-phone').value.trim();
+  const symptoms=getAllSymptoms();
+  if(!name){showFormAlert('⚠️ Please enter patient name!','error');return;}
+  if(!age){showFormAlert('⚠️ Please enter patient age!','error');return;}
+  if(!symptoms){showFormAlert('⚠️ Please select or type symptoms!','error');return;}
+  if(!selLang){showFormAlert('⚠️ Please select preferred language!','error');return;}
+  const btn=document.getElementById('reg-btn');
+  btn.innerHTML='<span class="spinner"></span> Registering...';btn.disabled=true;
+  let pid='P'+Date.now().toString(36).toUpperCase().slice(-5);
+  try{
+    const res=await api('/patients','POST',{name,age:parseInt(age),gender,phone,preferred_language:selLang});
+    if(res.patient_id) pid=res.patient_id;
+  }catch(e){}
+  const now=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const p={pid,name,age,gender,phone,symptoms,language:selLang,status:'waiting',time:now};
+  lastReg=p; queue.unshift(p);
+  // Show ID card
+  document.getElementById('show-pid').textContent=pid;
+  document.getElementById('s-name').textContent=name;
+  document.getElementById('s-age').textContent=age+' yrs · '+gender;
+  document.getElementById('s-lang').textContent=selLang;
+  document.getElementById('s-time').textContent=now;
+  document.getElementById('s-symptoms').textContent=symptoms;
+  document.getElementById('id-card').style.display='block';
+  updateQueueList();
+  showFormAlert('✅ '+name+' registered! Patient ID: <strong>'+pid+'</strong>','success');
+  notif('🆕 New Patient Registered!',name+' ('+pid+') added to Doctor Board');
+  toast('Patient '+name+' → '+pid,'success');
+  btn.innerHTML='✅ Register Patient & Generate ID';btn.disabled=false;
+  document.getElementById('id-card').scrollIntoView({behavior:'smooth'});
+}
+function updateQueueList(){
+  document.getElementById('queue-count').textContent=queue.length;
+  const el=document.getElementById('todays-queue');
+  el.innerHTML=queue.length?queue.slice(0,6).map(p=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.8rem;background:var(--card);border-radius:8px;margin-bottom:0.4rem;border:1px solid var(--border)">
+      <div><span class="pid-badge" style="font-size:0.65rem">${p.pid}</span> <strong style="font-size:0.88rem;margin-left:0.5rem">${p.name}</strong></div>
+      <div style="display:flex;align-items:center;gap:0.4rem"><span class="badge badge-lang" style="font-size:0.65rem">${p.language}</span><span style="font-size:0.72rem;color:var(--muted)">${p.time}</span></div>
+    </div>`).join(''):'<div class="empty-state">No patients registered yet</div>';
+}
+function resetForm(){
+  ['r-name','r-age','r-phone','r-extra'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('r-gender').value='';
+  selSymptoms=[];selLang='';
+  document.querySelectorAll('.tag').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.lang-tag').forEach(l=>l.classList.remove('on'));
+  document.getElementById('symptom-display').style.display='none';
+  document.getElementById('lang-display').style.display='none';
+  document.getElementById('id-card').style.display='none';
+  document.getElementById('reg-alert').style.display='none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goToConsult(){
+  if(!lastReg) return;
+  document.getElementById('c-pid').value=lastReg.pid;
+  document.getElementById('c-lang').value=lastReg.language;
+  document.getElementById('consult-badge').innerHTML=patientBadge(lastReg,'From Reception');
+  showPage('consult',document.querySelectorAll('.nav-btn')[3]);
+}
+function patientBadge(p,tag){
+  return `<div style="background:var(--surface);border:1px solid var(--accent);border-radius:9px;padding:0.8rem 1rem;display:flex;align-items:center;gap:0.8rem;margin-bottom:1rem">
+    <span style="font-size:1.4rem">👤</span>
+    <div style="flex:1"><div style="font-weight:700">${p.name}</div>
+    <div style="font-size:0.78rem;color:var(--accent)">${p.pid} · ${p.language}</div>
+    <div style="font-size:0.75rem;color:var(--muted)">🤒 ${p.symptoms||''}</div></div>
+    <span class="badge badge-success">✅ ${tag}</span></div>`;
+}
+
+// ---- DOCTOR BOARD ----
+function refreshBoard(){
+  const waiting=queue.filter(p=>p.status==='waiting');
+  const called=queue.filter(p=>p.status==='called'||p.status==='consulting');
+  document.getElementById('s-waiting').textContent=waiting.length;
+  document.getElementById('s-called').textContent=queue.filter(p=>p.status==='called').length;
+  document.getElementById('s-cons').textContent=queue.filter(p=>p.status==='consulting').length;
+  document.getElementById('s-total').textContent=queue.length;
+  const wl=document.getElementById('waiting-list');
+  wl.innerHTML=waiting.length?waiting.map((p,i)=>`
+    <div class="queue-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem">
+        <span class="pid-badge">${p.pid}</span>
+        <span class="badge" style="background:#f59e0b22;color:var(--accent2);border:1px solid var(--accent2)"><span class="status-dot waiting"></span>Waiting #${i+1}</span>
+      </div>
+      <div style="font-weight:700;font-size:1.05rem;margin-bottom:0.6rem">${p.name}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.8rem;margin-bottom:0.8rem">
+        <div><span style="color:var(--muted);font-size:0.7rem;display:block">Age / Gender</span>${p.age} · ${p.gender||'—'}</div>
+        <div><span style="color:var(--muted);font-size:0.7rem;display:block">Registered At</span>${p.time}</div>
+        <div style="grid-column:span 2"><span style="color:var(--muted);font-size:0.7rem;display:block">Symptoms</span><strong>${p.symptoms}</strong></div>
+        <div style="grid-column:span 2"><span style="color:var(--muted);font-size:0.7rem;display:block">Preferred Language</span><span class="badge badge-lang">🌐 ${p.language}</span></div>
+      </div>
+      <div style="display:flex;gap:0.5rem">
+        <button class="btn btn-sm btn-green" style="flex:1" onclick="callPt('${p.pid}')">📢 Call Patient</button>
+        <button class="btn btn-sm btn-blue" style="flex:1" onclick="consultNow('${p.pid}')">🩺 Consult Now</button>
+      </div>
+    </div>`).join(''):'<div class="empty-state">🪑 No patients waiting</div>';
+  const cl=document.getElementById('called-list');
+  cl.innerHTML=called.length?called.map(p=>`
+    <div class="queue-card ${p.status}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem">
+        <span class="pid-badge">${p.pid}</span>
+        <span class="badge ${p.status==='consulting'?'badge-blue':'badge-success'}"><span class="status-dot ${p.status}"></span>${p.status==='consulting'?'🩺 Consulting':'📢 Called'}</span>
+      </div>
+      <div style="font-weight:700;margin-bottom:0.5rem">${p.name}</div>
+      <div style="font-size:0.8rem;margin-bottom:0.7rem">
+        <span class="badge badge-lang">🌐 ${p.language}</span>
+        <span style="color:var(--muted);margin-left:0.5rem;font-size:0.78rem">${p.symptoms}</span>
+      </div>
+      <div style="display:flex;gap:0.5rem">
+        ${p.status==='called'
+          ?`<button class="btn btn-sm btn-blue" style="flex:1" onclick="startCons('${p.pid}')">🩺 Start Consulting</button>`
+          :`<button class="btn btn-sm btn-outline" style="flex:1" onclick="doneCons('${p.pid}')">✅ Done</button>`}
+      </div>
+    </div>`).join(''):'<div class="empty-state">🔔 No patients called yet</div>';
+  if(queue.length>0){
+    const l=queue[0];
+    document.getElementById('ticker').innerHTML=`📢 Latest: <strong>${l.name}</strong> (${l.pid}) · Symptoms: <strong>${l.symptoms}</strong> · Language: <strong>${l.language}</strong> · Time: ${l.time}`;
+  }
+}
+function callPt(pid){const p=queue.find(x=>x.pid===pid);if(p){p.status='called';notif('📢 Patient Called!',p.name+' ('+p.pid+') please come to consultation room');toast(p.name+' called','success');refreshBoard();}}
+function startCons(pid){const p=queue.find(x=>x.pid===pid);if(p){p.status='consulting';refreshBoard();}}
+function doneCons(pid){queue=queue.filter(x=>x.pid!==pid);toast('Consultation done','success');refreshBoard();}
+function consultNow(pid){
+  const p=queue.find(x=>x.pid===pid);if(!p) return;
+  p.status='consulting';
+  document.getElementById('c-pid').value=p.pid;
+  document.getElementById('c-lang').value=p.language;
+  document.getElementById('consult-badge').innerHTML=patientBadge(p,'From Queue');
+  showPage('consult',document.querySelectorAll('.nav-btn')[3]);
+  refreshBoard();
+}
+
+// ---- DASHBOARD ----
+async function loadDashboard(){
+  const patients=await api('/patients');
+  if(!patients.error){
+    document.getElementById('db-p').textContent=patients.length;
+    document.getElementById('db-list').innerHTML=patients.slice(0,10).map(p=>`
+      <tr><td><span class="badge badge-lang">${p.patient_id}</span></td>
+      <td><strong>${p.name}</strong></td><td>${p.age}</td>
+      <td><span class="badge badge-lang">${p.preferred_language}</span></td>
+      <td style="display:flex;gap:0.4rem">
+        <button class="btn btn-sm btn-outline" onclick="qkRecord('${p.patient_id}')">📋</button>
+        <button class="btn btn-sm" onclick="qkConsult('${p.patient_id}','${p.name}','${p.preferred_language}')">🩺</button>
+      </td></tr>`).join('');
+  }
+  const rx=await api('/pharmacy/pending');
+  if(!rx.error) document.getElementById('db-rx').textContent=rx.length;
+  const lab=await api('/lab/pending');
+  if(!lab.error) document.getElementById('db-lab').textContent=lab.length;
+}
+function qkRecord(pid){document.getElementById('r-search').value=pid;showPage('records',document.querySelectorAll('.nav-btn')[4]);fetchRecord();}
+function qkConsult(pid,name,lang){
+  document.getElementById('c-pid').value=pid;document.getElementById('c-lang').value=lang;
+  document.getElementById('consult-badge').innerHTML=`<div style="background:var(--surface);border:1px solid var(--accent);border-radius:9px;padding:0.8rem 1rem;display:flex;align-items:center;gap:0.8rem;margin-bottom:1rem"><span style="font-size:1.4rem">👤</span><div><div style="font-weight:700">${name}</div><div style="font-size:0.78rem;color:var(--accent)">${pid} · ${lang}</div></div></div>`;
+  showPage('consult',document.querySelectorAll('.nav-btn')[3]);
+}
+
+// ---- CONSULT SPEECH ----
+function setSpeaker(s){
+  speaker=s;
+  document.getElementById('spk-doc').className='btn btn-sm'+(s==='Doctor'?'':' btn-outline');
+  document.getElementById('spk-pat').className='btn btn-sm'+(s==='Patient'?'':' btn-outline');
+  document.getElementById('mic-status').textContent=s+' selected — click Start Speaking!';
+}
+function addBubble(s,text){
+  chatMsgs.push({s,text});
+  const box=document.getElementById('consult-chat');
+  const ph=document.getElementById('chat-ph');if(ph) ph.style.display='none';
+  const w=document.createElement('div');w.className='cbubble-wrap '+(s==='Doctor'?'doctor':'patient');
+  w.innerHTML=`<div style="font-size:0.7rem;color:var(--muted);margin-bottom:0.25rem">${s==='Doctor'?'🩺 Doctor':'🧑 Patient'}</div><div class="cbubble ${s==='Doctor'?'doctor':'patient'}">${text}</div>`;
+  box.appendChild(w);box.scrollTop=box.scrollHeight;
+  document.getElementById('c-transcript').value=chatMsgs.map(m=>m.s+': '+m.text).join('\n');
+}
+function toggleMic(){if(listening) stopMic(); else startMic();}
+function startMic(){
+  if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){toast('Use Chrome for speech!','error');return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recog=new SR();
+  const lm={'English':'en-IN','Hindi':'hi-IN','Tamil':'ta-IN','Telugu':'te-IN','Kannada':'kn-IN','Malayalam':'ml-IN','Bengali':'bn-IN','Marathi':'mr-IN'};
+  recog.lang=speaker==='Doctor'?'en-IN':(lm[document.getElementById('c-lang').value]||'en-IN');
+  recog.continuous=true;recog.interimResults=true;
+  recog.onstart=()=>{listening=true;document.getElementById('mic-btn').innerHTML='⏹️ Stop Speaking';document.getElementById('mic-btn').style.background='var(--success)';document.getElementById('mic-status').textContent='🔴 Recording '+speaker+'...';document.getElementById('interim-box').style.display='block';};
+  recog.onresult=e=>{let int='',fin='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal) fin+=e.results[i][0].transcript;else int+=e.results[i][0].transcript;}document.getElementById('interim-txt').textContent=int||'Listening...';if(fin) addBubble(speaker,fin.trim());};
+  recog.onerror=()=>stopMic();
+  recog.onend=()=>{if(listening) recog.start();};
+  recog.start();
+}
+function stopMic(){
+  listening=false;if(recog) recog.stop();
+  document.getElementById('mic-btn').innerHTML='🎤 Start Speaking';document.getElementById('mic-btn').style.background='var(--danger)';
+  document.getElementById('mic-status').textContent='Select Doctor or Patient, then click Start Speaking';
+  document.getElementById('interim-box').style.display='none';
+}
+function clearChat(){chatMsgs=[];document.getElementById('consult-chat').innerHTML='<div id="chat-ph" style="color:var(--muted);font-size:0.83rem;text-align:center;padding:2rem">🎤 Select Doctor or Patient then start speaking...</div>';document.getElementById('c-transcript').value='';toast('Cleared','info');}
+
+// ---- AI PROCESSING ----
+async function processConsult(){
+  const pid=document.getElementById('c-pid').value.trim();
+  const doctor=document.getElementById('c-doctor').value.trim();
+  const lang=document.getElementById('c-lang').value;
+  const transcript=document.getElementById('c-transcript').value.trim();
+  if(!pid){toast('Enter Patient ID!','error');return;}
+  if(!transcript){toast('No conversation yet!','error');return;}
+  const btn=document.getElementById('analyze-btn');
+  btn.innerHTML='<span class="spinner"></span> Analyzing...';btn.disabled=true;
+  const res=await api('/consultation/process','POST',{patient_id:pid,doctor_name:doctor||'Doctor',patient_language:lang,transcript});
+  btn.innerHTML='🧠 Analyze & Generate Records';btn.disabled=false;
+  if(res.error){toast(res.error,'error');return;}
+  const d=res.structured_data;
+  document.getElementById('result-panel').innerHTML=`
+    <div class="card"><h3>✅ Consultation Processed</h3>
+      <div class="result-box" style="margin-bottom:1rem"><h4>🔍 Clinical Summary</h4>
+        <div class="info-row"><span class="info-label">Symptoms</span><span>${d.symptoms||'—'}</span></div>
+        <div class="info-row"><span class="info-label">Diagnosis</span><span>${d.diagnosis||'—'}</span></div>
+        <div class="info-row"><span class="info-label">Notes</span><span>${d.clinical_notes||'—'}</span></div>
+        <div class="info-row"><span class="info-label">Follow-up</span><span>${d.follow_up_instructions||'—'}</span></div>
+      </div>
+      ${d.prescriptions?.length?`<div class="result-box" style="margin-bottom:1rem"><h4>💊 Prescriptions (${d.prescriptions.length})</h4>${d.prescriptions.map(rx=>`<div class="info-row"><span>${rx.medication_name}</span><span style="color:var(--muted);font-size:0.78rem">${rx.dosage} · ${rx.frequency} · ${rx.duration}</span></div>`).join('')}</div>`:''}
+      ${d.diagnostic_tests?.length?`<div class="result-box"><h4>🔬 Lab Orders (${d.diagnostic_tests.length})</h4>${d.diagnostic_tests.map(t=>`<div class="info-row"><span>${t.test_name}</span><span><span class="badge badge-blue">${t.test_type}</span> <span class="badge badge-pending">${t.priority}</span></span></div>`).join('')}</div>`:''}
+      ${lang!=='English'?`<div class="result-box" style="margin-top:1rem"><h4>🌐 Translated</h4><p style="font-size:0.78rem;color:var(--muted)">${(res.translated_transcript||'').slice(0,400)}...</p></div>`:''}
+    </div>`;
+  toast('Consultation saved!','success');
+}
+
+// ---- RECORDS ----
+async function fetchRecord(){
+  const pid=document.getElementById('r-search').value.trim();if(!pid) return;
+  const out=document.getElementById('record-out');
+  out.innerHTML='<div style="color:var(--muted)"><span class="spinner"></span> Loading...</div>';
+  const r=await api('/patients/'+pid+'/record');
+  if(r.error){out.innerHTML=`<div class="card"><p style="color:var(--danger)">${r.error}</p></div>`;return;}
+  const p=r.patient;
+  out.innerHTML=`
+    <div class="grid-2" style="margin-bottom:1.2rem">
+      <div class="card"><h3>👤 Patient Info</h3>
+        <div class="info-row"><span class="info-label">Name</span><span>${p.name}</span></div>
+        <div class="info-row"><span class="info-label">ID</span><span class="badge badge-lang">${p.patient_id}</span></div>
+        <div class="info-row"><span class="info-label">Age / Gender</span><span>${p.age} / ${p.gender}</span></div>
+        <div class="info-row"><span class="info-label">Phone</span><span>${p.phone||'—'}</span></div>
+        <div class="info-row"><span class="info-label">Language</span><span class="badge badge-lang">${p.preferred_language}</span></div>
+      </div>
+      <div class="card"><h3>📊 Summary</h3>
+        <div class="info-row"><span class="info-label">Consultations</span><span>${r.consultations.length}</span></div>
+        <div class="info-row"><span class="info-label">Prescriptions</span><span>${r.prescriptions.length}</span></div>
+        <div class="info-row"><span class="info-label">Lab Orders</span><span>${r.diagnostics.length}</span></div>
+        <div class="info-row"><span class="info-label">Dept Updates</span><span>${r.department_updates.length}</span></div>
+      </div>
+    </div>
+    ${r.consultations.length?`<div class="card" style="margin-bottom:1.2rem"><h3>🩺 Consultations</h3><table><thead><tr><th>Date</th><th>Doctor</th><th>Diagnosis</th><th>Symptoms</th></tr></thead><tbody>${r.consultations.map(c=>`<tr><td>${c.consultation_date?.slice(0,16)||'—'}</td><td>${c.doctor_name}</td><td>${c.diagnosis||'—'}</td><td>${c.symptoms||'—'}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${r.prescriptions.length?`<div class="card" style="margin-bottom:1.2rem"><h3>💊 Prescriptions</h3><table><thead><tr><th>Medication</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Status</th></tr></thead><tbody>${r.prescriptions.map(rx=>`<tr><td>${rx.medication_name}</td><td>${rx.dosage}</td><td>${rx.frequency}</td><td>${rx.duration}</td><td><span class="badge ${rx.status==='Dispensed'?'badge-success':'badge-pending'}">${rx.status}</span></td></tr>`).join('')}</tbody></table></div>`:''}
+    ${r.diagnostics.length?`<div class="card" style="margin-bottom:1.2rem"><h3>🔬 Lab Orders</h3><table><thead><tr><th>Test</th><th>Type</th><th>Priority</th><th>Status</th><th>Result</th></tr></thead><tbody>${r.diagnostics.map(t=>`<tr><td>${t.test_name}</td><td>${t.test_type}</td><td>${t.priority}</td><td><span class="badge ${t.status==='Completed'?'badge-success':'badge-pending'}">${t.status}</span></td><td>${t.result||'—'}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${r.department_updates.length?`<div class="card"><h3>📬 Updates</h3><table><thead><tr><th>Dept</th><th>Type</th><th>Details</th><th>By</th><th>Time</th></tr></thead><tbody>${r.department_updates.map(u=>`<tr><td><span class="badge badge-blue">${u.department}</span></td><td>${u.update_type}</td><td>${u.update_details}</td><td>${u.updated_by}</td><td>${u.updated_at?.slice(0,16)||'—'}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+}
+
+// ---- PHARMACY ----
+async function loadPharmacy(){
+  const rows=await api('/pharmacy/pending');
+  document.getElementById('pharma-body').innerHTML=rows.length&&!rows.error?rows.map(r=>`<tr><td>#${r.prescription_id}</td><td><strong>${r.patient_name}</strong><br><span class="badge badge-lang" style="font-size:0.65rem">${r.patient_id}</span></td><td><strong>${r.medication_name}</strong></td><td>${r.dosage}</td><td>${r.frequency}</td><td>${r.duration}</td><td><button class="btn btn-sm btn-green" onclick="dispense(${r.prescription_id})">✓ Dispense</button></td></tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">No pending prescriptions</td></tr>';
+}
+async function dispense(id){await api('/pharmacy/dispense/'+id,'PUT');toast('Dispensed!','success');loadPharmacy();}
+
+// ---- LAB ----
+async function loadLab(){
+  const rows=await api('/lab/pending');
+  document.getElementById('lab-body').innerHTML=rows.length&&!rows.error?rows.map(r=>`<tr><td>#${r.order_id}</td><td><strong>${r.patient_name}</strong><br><span class="badge badge-lang" style="font-size:0.65rem">${r.patient_id}</span></td><td>${r.test_name}</td><td><span class="badge badge-blue">${r.test_type}</span></td><td><span class="badge badge-pending">${r.priority}</span></td><td><span class="badge ${r.status==='Completed'?'badge-success':'badge-pending'}">${r.status}</span></td><td style="display:flex;gap:0.4rem;align-items:center"><input id="res-${r.order_id}" placeholder="Result..." style="width:120px;margin:0;padding:0.3rem 0.5rem;font-size:0.78rem"><button class="btn btn-sm btn-blue" onclick="submitResult(${r.order_id})">Submit</button></td></tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">No pending lab orders</td></tr>';
+}
+async function submitResult(id){const v=document.getElementById('res-'+id)?.value;if(!v){toast('Enter result!','error');return;}await api('/lab/result/'+id,'PUT',{result:v});toast('Result submitted!','success');loadLab();}
+
+// ---- INIT ----
+setSpeaker('Doctor');
+</script>
+</body>
+</html>
